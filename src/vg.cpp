@@ -1116,9 +1116,10 @@ void end(Context* ctx)
 	// Update bgfx vertex buffers...
 	const uint32_t numVertexBuffers = ctx->m_NumVertexBuffers;
     
-    bgfx::TransientVertexBuffer posBuffers[numVertexBuffers];
-    bgfx::TransientVertexBuffer uvBuffers[numVertexBuffers];
-    bgfx::TransientVertexBuffer colorBuffers[numVertexBuffers];
+    const size_t streamSize = sizeof(bgfx::TransientVertexBuffer) * numVertexBuffers;
+    auto* posBuffers = static_cast<bgfx::TransientVertexBuffer*>(BX_STACK_ALLOC(streamSize));
+    auto* uvBuffers = static_cast<bgfx::TransientVertexBuffer*>(BX_STACK_ALLOC(streamSize));
+    auto* colorBuffers = static_cast<bgfx::TransientVertexBuffer*>(BX_STACK_ALLOC(streamSize));
     bgfx::TransientIndexBuffer indexBuffer;
     GPUIndexBuffer* gpuib = nullptr;
     bool useTransientIndexBuffer = true;
