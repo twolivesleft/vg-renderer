@@ -390,10 +390,10 @@ struct Context
 
 	Image* m_Images;
 	uint32_t m_ImageCapacity;
-	bx::HandleAlloc* m_ImageHandleAlloc;
+	bx::DynamicHandleAlloc* m_ImageHandleAlloc;
 
 	CommandList* m_CmdLists;
-	bx::HandleAlloc* m_CmdListHandleAlloc;
+	bx::DynamicHandleAlloc* m_CmdListHandleAlloc;
 	uint32_t m_SubmitCmdListRecursionDepth;
 #if VG_CONFIG_ENABLE_SHAPE_CACHING
 	CommandListCache* m_CmdListCacheStack[VG_CONFIG_COMMAND_LIST_CACHE_STACK_SIZE];
@@ -782,8 +782,9 @@ Context* createContext(bx::AllocatorI* allocator, const ContextConfig* userCfg)
 	ctx->m_Path = createPath(allocator);
 	ctx->m_Stroker = createStroker(allocator);
 
-	ctx->m_ImageHandleAlloc = bx::createHandleAlloc(allocator, cfg->m_MaxImages);
-	ctx->m_CmdListHandleAlloc = bx::createHandleAlloc(allocator, cfg->m_MaxCommandLists);
+	const bx::AllocatorHandle handleStorage = { bx::kAllocatorHandleDefault };
+	ctx->m_ImageHandleAlloc = BX_NEW(allocator, bx::DynamicHandleAlloc)(handleStorage, cfg->m_MaxImages);
+	ctx->m_CmdListHandleAlloc = BX_NEW(allocator, bx::DynamicHandleAlloc)(handleStorage, cfg->m_MaxCommandLists);
 
 	// bgfx setup
 	ctx->m_PosVertexDecl.begin().add(bgfx::Attrib::Position, 2, bgfx::AttribType::Float).end();
@@ -1001,10 +1002,10 @@ void destroyContext(Context* ctx)
 	bx::free(allocator, ctx->m_Images);
 	ctx->m_Images = nullptr;
 
-	bx::destroyHandleAlloc(allocator, ctx->m_ImageHandleAlloc);
+	bx::deleteObject(allocator, ctx->m_ImageHandleAlloc);
 	ctx->m_ImageHandleAlloc = nullptr;
 
-	bx::destroyHandleAlloc(allocator, ctx->m_CmdListHandleAlloc);
+	bx::deleteObject(allocator, ctx->m_CmdListHandleAlloc);
 	ctx->m_CmdListHandleAlloc = nullptr;
 
 	destroyPath(ctx->m_Path);
