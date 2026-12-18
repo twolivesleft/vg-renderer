@@ -1,4 +1,5 @@
 #include <vg/path.h>
+#include "vg_util.h"
 #include <bx/allocator.h>
 
 namespace vg
@@ -297,7 +298,7 @@ void pathRoundedRect(Path* path, float x, float y, float w, float h, float r)
 
 	r = bx::min<float>(rx, ry);
 
-	const float da = bx::acos((path->m_Scale * r) / ((path->m_Scale * r) + path->m_TesselationTolerance)) * 2.0f;
+	const float da = vgutil::arcSegmentAngle(path->m_Scale, r, path->m_TesselationTolerance);
 	const uint32_t numPointsHalfCircle = bx::max<uint32_t>(2, (uint32_t)bx::ceil(bx::kPi / da));
 	const uint32_t numPointsQuarterCircle = (numPointsHalfCircle >> 1) + 1;
 
@@ -422,8 +423,8 @@ void pathRoundedRectVarying(Path* path, float x, float y, float w, float h, floa
 	} else {
 		pathMoveTo(path, x + rtl, y);
 
-		const float halfDa = bx::acos((path->m_Scale * rtl) / ((path->m_Scale * rtl) + path->m_TesselationTolerance));
-		const uint32_t numPointsHalfCircle = bx::max<uint32_t>(2, (uint32_t)bx::ceil(bx::kPiHalf / halfDa));
+		const float da = vgutil::arcSegmentAngle(path->m_Scale, rtl, path->m_TesselationTolerance);
+		const uint32_t numPointsHalfCircle = bx::max<uint32_t>(2, (uint32_t)bx::ceil(bx::kPi / da));
 		const uint32_t numPointsQuarterCircle = (numPointsHalfCircle >> 1) + 1;
 
 		const float dtheta = -bx::kPiHalf / (float)(numPointsQuarterCircle - 1);
@@ -455,8 +456,8 @@ void pathRoundedRectVarying(Path* path, float x, float y, float w, float h, floa
 	} else {
 		pathLineTo(path, x, y + h - rbl);
 
-		const float halfDa = bx::acos((path->m_Scale * rbl) / ((path->m_Scale * rbl) + path->m_TesselationTolerance));
-		const uint32_t numPointsHalfCircle = bx::max<uint32_t>(2, (uint32_t)bx::ceil(bx::kPiHalf / halfDa));
+		const float da = vgutil::arcSegmentAngle(path->m_Scale, rbl, path->m_TesselationTolerance);
+		const uint32_t numPointsHalfCircle = bx::max<uint32_t>(2, (uint32_t)bx::ceil(bx::kPi / da));
 		const uint32_t numPointsQuarterCircle = (numPointsHalfCircle >> 1) + 1;
 
 		const float dtheta = -bx::kPiHalf / (float)(numPointsQuarterCircle - 1);
@@ -488,8 +489,8 @@ void pathRoundedRectVarying(Path* path, float x, float y, float w, float h, floa
 	} else {
 		pathLineTo(path, x + w - rbr, y + h);
 
-		const float halfDa = bx::acos((path->m_Scale * rbr) / ((path->m_Scale * rbr) + path->m_TesselationTolerance));
-		const uint32_t numPointsHalfCircle = bx::max<uint32_t>(2, (uint32_t)bx::ceil(bx::kPiHalf / halfDa));
+		const float da = vgutil::arcSegmentAngle(path->m_Scale, rbr, path->m_TesselationTolerance);
+		const uint32_t numPointsHalfCircle = bx::max<uint32_t>(2, (uint32_t)bx::ceil(bx::kPi / da));
 		const uint32_t numPointsQuarterCircle = (numPointsHalfCircle >> 1) + 1;
 
 		const float dtheta = -bx::kPiHalf / (float)(numPointsQuarterCircle - 1);
@@ -521,8 +522,8 @@ void pathRoundedRectVarying(Path* path, float x, float y, float w, float h, floa
 	} else {
 		pathLineTo(path, x + w, y + rtr);
 
-		const float halfDa = bx::acos((path->m_Scale * rtr) / ((path->m_Scale * rtr) + path->m_TesselationTolerance));
-		const uint32_t numPointsHalfCircle = bx::max<uint32_t>(2, (uint32_t)bx::ceil(bx::kPiHalf / halfDa));
+		const float da = vgutil::arcSegmentAngle(path->m_Scale, rtr, path->m_TesselationTolerance);
+		const uint32_t numPointsHalfCircle = bx::max<uint32_t>(2, (uint32_t)bx::ceil(bx::kPi / da));
 		const uint32_t numPointsQuarterCircle = (numPointsHalfCircle >> 1) + 1;
 
 		const float dtheta = -bx::kPiHalf / (float)(numPointsQuarterCircle - 1);
@@ -556,7 +557,7 @@ void pathCircle(Path* path, float cx, float cy, float r)
 #if 1
 	pathEllipse(path, cx, cy, r, r);
 #else
-	const float da = bx::acos((path->m_Scale * r) / ((path->m_Scale * r) + path->m_TesselationTolerance)) * 2.0f;
+	const float da = vgutil::arcSegmentAngle(path->m_Scale, r, path->m_TesselationTolerance);
 
 	const uint32_t numPointsHalfCircle = bx::max<uint32_t>(2, (uint32_t)bx::ceil(bx::kPi / da));
 	const uint32_t numPoints = (numPointsHalfCircle * 2);
@@ -592,7 +593,7 @@ void pathCircle(Path* path, float cx, float cy, float r)
 void pathEllipse(Path* path, float cx, float cy, float rx, float ry)
 {
 	const float avgR = (rx + ry) * 0.5f;
-	const float da = bx::acos((path->m_Scale * avgR) / ((path->m_Scale * avgR) + path->m_TesselationTolerance)) * 2.0f;
+	const float da = vgutil::arcSegmentAngle(path->m_Scale, avgR, path->m_TesselationTolerance);
 
 	const uint32_t numPointsHalfCircle = bx::max<uint32_t>(2, (uint32_t)bx::ceil(bx::kPi / da));
 	const uint32_t numPoints = (numPointsHalfCircle * 2);
@@ -644,7 +645,7 @@ void pathArc(Path* path, float cx, float cy, float r, float a0, float a1, Windin
 		}
 	}
 
-	const float da = bx::acos((path->m_Scale * r) / ((path->m_Scale * r) + path->m_TesselationTolerance)) * 2.0f;
+	const float da = vgutil::arcSegmentAngle(path->m_Scale, r, path->m_TesselationTolerance);
 	const uint32_t numPoints = bx::max<uint32_t>(2, (uint32_t)bx::ceil(bx::abs(a1 - a0) / da));
 
 	const float dtheta = (a1 - a0) / (float)numPoints;

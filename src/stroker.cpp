@@ -1010,7 +1010,7 @@ void polylineStroke(Stroker* stroker, Mesh* mesh, const Vec2* vtx, uint32_t numP
 {
 	const uint32_t numSegments = numPathVertices - (_Closed ? 0 : 1);
 	const float hsw = strokeWidth * 0.5f;
-	const float da = bx::acos((stroker->m_Scale * hsw) / ((stroker->m_Scale * hsw) + stroker->m_TesselationTolerance)) * 2.0f;
+	const float da = vgutil::arcSegmentAngle(stroker->m_Scale, hsw, stroker->m_TesselationTolerance);
 	const uint32_t numPointsHalfCircle = bx::max<uint32_t>(2u, (uint32_t)bx::ceil(bx::kPi / da));
 
 	resetGeometry(stroker);
@@ -1395,7 +1395,7 @@ void polylineStrokeAA(Stroker* stroker, Mesh* mesh, const Vec2* vtx, uint32_t nu
 	const uint32_t c0_c_c_c0[4] = { c0, color, color, c0 };
 	const float hsw = (strokeWidth - stroker->m_FringeWidth) * 0.5f;
 	const float hsw_aa = hsw + stroker->m_FringeWidth;
-	const float da = bx::acos((stroker->m_Scale * hsw) / ((stroker->m_Scale * hsw) + stroker->m_TesselationTolerance)) * 2.0f;
+	const float da = vgutil::arcSegmentAngle(stroker->m_Scale, hsw, stroker->m_TesselationTolerance);
 	const uint32_t numPointsHalfCircle = bx::max<uint32_t>(2u, (uint32_t)bx::ceil(bx::kPi / da));
 
 	resetGeometry(stroker);
