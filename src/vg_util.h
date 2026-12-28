@@ -2,6 +2,7 @@
 #define VG_UTIL_H
 
 #include <stdint.h>
+#include <bx/math.h>
 
 namespace vgutil
 {
@@ -20,6 +21,18 @@ void batchTransformTextQuads(const float* __restrict quads, uint32_t n, const fl
 void convertA8_to_RGBA8(uint32_t* rgba, const uint8_t* a8, uint32_t w, uint32_t h, uint32_t rgbColor);
 
 bool invertMatrix3(const float* __restrict t, float* __restrict inv);
+
+// Angle between consecutive points on an arc of radius r (scaled to pixels) that keeps
+// the chord error within tolerance. Floored so huge radii, where the acos argument rounds
+// to 1, yield at most kMaxArcPointsPerCircle points instead of an unbounded count.
+static const uint32_t kMaxArcPointsPerCircle = 1024;
+
+inline float arcSegmentAngle(float scale, float r, float tolerance)
+{
+	const float minAngle = bx::kPi2 / (float)kMaxArcPointsPerCircle;
+	const float da = bx::acos((scale * r) / ((scale * r) + tolerance)) * 2.0f;
+	return da < minAngle ? minAngle : da;
+}
 
 inline void transformPos2D(float x, float y, const float* __restrict mtx, float* __restrict res)
 {
